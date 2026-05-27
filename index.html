@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ToolWall — Personal Tool Inventory</title>
+<meta name="description" content="ToolWall catalogs every tool you own. Track loans, schedule maintenance, export insurance reports. Local-only, no cloud." />
+<link rel="stylesheet" href="assets/site.css" />
+<style>
+  /* Page-specific */
+  .hero {
+    padding: 80px 0 60px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1200px;
+    height: 700px;
+    background: radial-gradient(ellipse at center, rgba(198,233,74,0.18) 0%, rgba(198,233,74,0) 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .hero-icon {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    background: var(--card-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .hero h1 { letter-spacing: -0.035em; }
+  .hero .lead { margin-top: 26px; max-width: 540px; }
+  .hero-cta { margin-top: 40px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .hero-meta { margin-top: 32px; color: var(--muted); font-size: 14px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+  .hero-meta svg { color: var(--lime); }
+
+  .hero-phone {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    aspect-ratio: 1284 / 2778;
+    background: #000;
+    border-radius: 48px;
+    border: 6px solid #2a2a2c;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(198,233,74,0.08);
+  }
+  .hero-phone img { width: 100%; height: auto; display: block; }
+  .hero-phone .glow {
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(circle at 50% 30%, rgba(198,233,74,0.15), transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 0; }
+  section.tight { padding: 60px 0; }
+  .section-head { text-align: center; max-width: 720px; margin: 0 auto 60px auto; }
+  .section-head h2 { margin-top: 10px; }
+  .section-head .lead { margin-top: 18px; }
+
+  /* FEATURES */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 32px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .feature .ic {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(198,233,74,0.10);
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+  .feature h3 { font-size: 22px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .feature p { color: var(--muted-2); font-size: 16px; line-height: 1.5; }
+
+  /* SCREENSHOTS GALLERY */
+  .gallery-wrap {
+    margin: 0 calc(50% - 50vw);
+    padding: 0 calc(50vw - 50%);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .gallery-wrap::-webkit-scrollbar { display: none; }
+  .gallery {
+    display: flex;
+    gap: 28px;
+    padding: 20px 32px 40px 32px;
+  }
+  .gallery-item {
+    flex: 0 0 320px;
+    scroll-snap-align: center;
+    border-radius: 36px;
+    overflow: hidden;
+    background: #000;
+    border: 4px solid #2a2a2c;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    aspect-ratio: 1284 / 2778;
+  }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* LOCAL-FIRST CALLOUT */
+  .local-callout {
+    background: linear-gradient(135deg, var(--card-2) 0%, var(--card) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 28px;
+    padding: 60px 48px;
+    text-align: center;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .local-callout .ic {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 28px auto;
+    border-radius: 18px;
+    background: rgba(198,233,74,0.12);
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .local-callout h2 { font-size: 38px; }
+  .local-callout p { color: var(--muted-2); margin-top: 16px; font-size: 18px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+  /* CTA */
+  .final-cta { text-align: center; }
+  .final-cta h2 { font-size: clamp(40px, 5vw, 64px); }
+  .final-cta .lead { margin-top: 18px; max-width: 580px; margin-left: auto; margin-right: auto; }
+  .final-cta .actions { margin-top: 40px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+
+  /* RESPONSIVE */
+  @media (max-width: 880px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .nav-links { gap: 18px; }
+    .nav-links a:not(.cta) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .features { grid-template-columns: 1fr; }
+    .wrap { padding: 0 22px; }
+    .gallery-item { flex-basis: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6E94A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3 a4 4 0 0 0 -5.4 5.4 L3 18 v3 h3 l6.3 -6.3 a4 4 0 0 0 5.4 -5.4 l-2.5 2.5 -2.5 -2.5 z"/>
+        </svg>
+      </div>
+      ToolWall
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="#download" class="cta">Download</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="hero-icon">
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#C6E94A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3 a4 4 0 0 0 -5.4 5.4 L3 18 v3 h3 l6.3 -6.3 a4 4 0 0 0 5.4 -5.4 l-2.5 2.5 -2.5 -2.5 z"/>
+        </svg>
+      </div>
+      <div class="eyebrow">Personal Tool Inventory</div>
+      <h1>Your workshop,<br/><span class="accent">sorted.</span></h1>
+      <p class="lead">Catalog every tool you own. Track who borrowed what. Get reminders before the blade goes dull. All local, no account, no cloud.</p>
+      <div class="hero-cta">
+        <a href="#download" class="appstore-badge">
+          <svg width="28" height="32" viewBox="0 0 16 18" fill="#fff" aria-hidden="true">
+            <path d="M11.05 9.49c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.13-1.69-1.33-.13-2.6.78-3.27.78-.68 0-1.72-.76-2.83-.74-1.46.02-2.81.84-3.56 2.13-1.52 2.62-.39 6.51 1.09 8.65.73 1.05 1.59 2.22 2.7 2.18 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.69.7 2.83.68 1.17-.02 1.91-1.06 2.62-2.12.83-1.21 1.17-2.39 1.19-2.45-.03-.01-2.28-.87-2.3-3.49zM8.94 3.21c.6-.73 1.01-1.74.9-2.74-.87.03-1.92.58-2.54 1.31-.55.65-1.04 1.68-.91 2.67.97.07 1.95-.49 2.55-1.24z"/>
+          </svg>
+          <div>
+            <div class="ab-small">Download on the</div>
+            <div class="ab-big">App Store</div>
+          </div>
+        </a>
+        <a href="#features" class="btn btn-ghost">See what it does</a>
+      </div>
+      <div class="hero-meta">
+        <span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L3 6 V12 C3 17 7 21 12 22 C17 21 21 17 21 12 V6 Z"/></svg>
+          Local-only storage
+        </span>
+        <span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12 l3 3 l5 -6"/></svg>
+          No account needed
+        </span>
+        <span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 h18 M3 6 h18 M3 14 h18 M3 18 h18"/></svg>
+          iPhone · iOS 17+
+        </span>
+      </div>
+    </div>
+    <div>
+      <div class="hero-phone">
+        <span class="glow"></span>
+        <img src="assets/01-tools.png" alt="ToolWall tool list" />
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What it does</div>
+      <h2>Built for the<br/>person who owns the gear.</h2>
+      <p class="lead">Practical features for the bits of tool ownership nobody else thinks about.</p>
+    </div>
+    <div class="features">
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10 h18 M9 5 v14"/></svg>
+        </div>
+        <h3>Catalog every tool</h3>
+        <p>Photo, brand, model, serial, purchase date and value. Search by anything in seconds.</p>
+      </div>
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7 a2 2 0 0 1 2 -2 h6 l2 3 h6 a2 2 0 0 1 2 2 v9 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 z"/><path d="M9 14 h6"/></svg>
+        </div>
+        <h3>Loan tracker</h3>
+        <p>Note who has the saw, since when, and their number. Tap "returned" when it's home again.</p>
+      </div>
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l3 2"/></svg>
+        </div>
+        <h3>Maintenance reminders</h3>
+        <p>Blade swaps, oiling, calibration. One‑off or recurring. Push notification before each one's due.</p>
+      </div>
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>
+        </div>
+        <h3>Workshop at a glance</h3>
+        <p>Total collection value, breakdown by category and condition. See what needs your attention.</p>
+      </div>
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3 H6 a2 2 0 0 0 -2 2 v14 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V9 z M14 3 v6 h6 M8 14 h8 M8 18 h6"/></svg>
+        </div>
+        <h3>Insurance PDF & CSV</h3>
+        <p>One tap to export a full tool list with values. Hand it to your insurer when they ask.</p>
+      </div>
+
+      <div class="feature">
+        <div class="ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 2 a 10 10 0 0 1 0 20 M12 12 h10"/></svg>
+        </div>
+        <h3>Six accents, light or dark</h3>
+        <p>Pick the look that suits your workshop. Default to system, or pin dark mode always-on.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREENSHOTS GALLERY ===== -->
+<section style="padding-top: 0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">A look inside</div>
+      <h2>Practical, not pretty.</h2>
+      <p class="lead">Well, both. But mostly practical.</p>
+    </div>
+  </div>
+  <div class="gallery-wrap">
+    <div class="gallery">
+      <div class="gallery-item"><img src="assets/01-tools.png" alt="Tool list" /></div>
+      <div class="gallery-item"><img src="assets/02-add.png" alt="Add new tool" /></div>
+      <div class="gallery-item"><img src="assets/03-loans.png" alt="Loan tracker" /></div>
+      <div class="gallery-item"><img src="assets/04-maintenance.png" alt="Maintenance reminders" /></div>
+      <div class="gallery-item"><img src="assets/05-reports.png" alt="Reports" /></div>
+      <div class="gallery-item"><img src="assets/06-settings.png" alt="Settings" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOCAL-ONLY CALLOUT ===== -->
+<section class="tight">
+  <div class="wrap">
+    <div class="local-callout">
+      <div class="ic">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L3 6 V12 C3 17 7 21 12 22 C17 21 21 17 21 12 V6 Z M9 12 l2 2 l4 -4"/></svg>
+      </div>
+      <h2>Your data stays on your phone.</h2>
+      <p>No account. No cloud sync. No analytics. ToolWall never sends your tool list anywhere. If you delete the app, the data goes with it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta" id="download">
+  <div class="wrap">
+    <div class="eyebrow">Get it</div>
+    <h2>Catalog your<br/>workshop tonight.</h2>
+    <p class="lead">Free download. Photo, name, done. Add as you go.</p>
+    <div class="actions">
+      <a href="#" class="appstore-badge">
+        <svg width="28" height="32" viewBox="0 0 16 18" fill="#fff" aria-hidden="true">
+          <path d="M11.05 9.49c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.13-1.69-1.33-.13-2.6.78-3.27.78-.68 0-1.72-.76-2.83-.74-1.46.02-2.81.84-3.56 2.13-1.52 2.62-.39 6.51 1.09 8.65.73 1.05 1.59 2.22 2.7 2.18 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.69.7 2.83.68 1.17-.02 1.91-1.06 2.62-2.12.83-1.21 1.17-2.39 1.19-2.45-.03-.01-2.28-.87-2.3-3.49zM8.94 3.21c.6-.73 1.01-1.74.9-2.74-.87.03-1.92.58-2.54 1.31-.55.65-1.04 1.68-.91 2.67.97.07 1.95-.49 2.55-1.24z"/>
+        </svg>
+        <div>
+          <div class="ab-small">Download on the</div>
+          <div class="ab-big">App Store</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="brand-icon" style="width:32px;height:32px;border-radius:9px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6E94A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3 a4 4 0 0 0 -5.4 5.4 L3 18 v3 h3 l6.3 -6.3 a4 4 0 0 0 5.4 -5.4 l-2.5 2.5 -2.5 -2.5 z"/>
+        </svg>
+      </div>
+      <span>© <span id="year">2026</span> ToolWall · Built with care.</span>
+    </div>
+    <div class="footer-links">
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+</body>
+</html>
